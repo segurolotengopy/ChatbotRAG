@@ -21,9 +21,11 @@ import { Agente } from './agente.js';
 
 const CORPUS: Record<string, string> = {
   'plan.md': '# Elija su plan\n\nEn esta pantalla aparece la suma asegurada de Gs. 50.000.000 y el botón Continuar.',
+  'sin-monto.md': '# Elija su plan\n\nEn esta pantalla aparece el botón Continuar y las tarjetas de plan.',
+  'general.md': '# Mensualidad\n\nLa mensualidad del plan básico es de Gs. 75.000 por mes.',
 };
 
-function configuracion(compuertas: string[]) {
+function configuracion(compuertas: string[], extra: Record<string, unknown> = {}, manual = 'plan.md') {
   return validarConfiguracion({
     ...CONFIG_PRUEBA,
     perfiles: {},
@@ -33,14 +35,18 @@ function configuracion(compuertas: string[]) {
       topK: 3,
       umbral: 0.3,
       exigirRespaldo: false,
-      fuentes: [{ id: 'manual-plan', titulo: 'Manual plan', version: 'v1', ruta: 'plan.md' }],
+      fuentes: [
+        { id: 'manual-plan', titulo: 'Manual plan', version: 'v1', ruta: manual },
+        { id: 'general', titulo: 'Mensualidad', version: 'v1', ruta: 'general.md' },
+      ],
       paginas: [{ id: 'plan', fuenteId: 'manual-plan' }],
+      ...extra,
     },
   });
 }
 
-async function armar(compuertas: string[]) {
-  const config = configuracion(compuertas);
+async function armar(compuertas: string[], extra: Record<string, unknown> = {}, manual = 'plan.md') {
+  const config = configuracion(compuertas, extra, manual);
   const indice = new IndiceEnMemoria(null);
   const bitacora = new BitacoraEnMemoria();
   await cargarCorpus(config, { leer: async (ruta) => CORPUS[ruta] ?? '' }, indice, bitacora);
@@ -68,6 +74,21 @@ describe('monto_sin_respaldo en el orquestador', () => {
     const bitacoraTexto = JSON.stringify(bitacora.eventos);
     expect(bitacoraTexto).not.toContain('123.456');
     expect(bitacoraTexto).not.toContain('123');
+  });
+
+  it('un monto presente solo en el fragmento de búsqueda (no en el de página) pasa', async () => {
+    const { agente } = await armar(['monto_sin_respaldo'], {}, 'sin-monto.md');
+    const r = await agente.responder({ conversacionId: idConv(), texto: '#simular:monto_respaldado mensualidad plan', pagina: 'plan', canal: 'web' });
+    expect(r.respaldo.map((x) => x.origen)).toEqual(['pagina', 'busqueda']);
+    expect(r.texto).toContain('75.000');
+    expect(r.avisos).not.toContain('monto_sin_respaldo');
+  });
+
+  it('con modo solo_prompt todo monto se reemplaza, aunque el corpus lo tenga', async () => {
+    const { agente } = await armar(['monto_sin_respaldo'], { modo: 'solo_prompt', paginas: [] });
+    const r = await agente.responder({ conversacionId: idConv(), texto: '#simular:monto', canal: 'web' });
+    expect(r.avisos).toContain('monto_sin_respaldo');
+    expect(r.derivacion?.motivo).toBe('compuerta:monto_sin_respaldo');
   });
 
   it('sin la compuerta configurada, el texto queda igual', async () => {

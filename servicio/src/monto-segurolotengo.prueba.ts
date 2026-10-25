@@ -42,11 +42,12 @@ describe('monto_sin_respaldo en la configuración real', () => {
     }
   });
 
-  function armar() {
+  function armar(exigirRespaldo = false) {
     const bitacora = new BitacoraEnMemoria();
-    // Con `exigirRespaldo` real y sin corpus cargado, `sin_respaldo` reemplazaría la respuesta antes
-    // de que la compuerta de montos actúe; se apaga solo ese interruptor para aislarla.
-    const sinExigencia = { ...config, conocimiento: { ...config.conocimiento, exigirRespaldo: false } };
+    // Con `exigirRespaldo` real y sin corpus cargado, `sin_respaldo` reemplaza la respuesta ANTES
+    // de que la compuerta de montos actúe (ver la última prueba). Para aislar la compuerta de
+    // montos se apaga solo ese interruptor en una copia de la configuración real.
+    const sinExigencia = { ...config, conocimiento: { ...config.conocimiento, exigirRespaldo } };
     const agente = new Agente({
       config: sinExigencia,
       proveedor: new ProveedorSimulado(),
@@ -68,5 +69,14 @@ describe('monto_sin_respaldo en la configuración real', () => {
 
     const s = await agente.responder({ conversacionId: 'conv_00000202', texto: '#simular:marca', canal: 'web' });
     expect(s.avisos).not.toContain('monto_sin_respaldo');
+  });
+
+  it('orden real con exigirRespaldo activo y sin corpus: gana sin_respaldo y la compuerta de montos no llega a actuar', async () => {
+    expect(config.conocimiento.exigirRespaldo).toBe(true);
+    const { agente } = armar(true);
+    const r = await agente.responder({ conversacionId: 'conv_00000203', texto: '#simular:monto', canal: 'web' });
+    expect(r.avisos).toContain('sin_respaldo');
+    expect(r.avisos).not.toContain('monto_sin_respaldo');
+    expect(r.texto).not.toContain('123.456');
   });
 });

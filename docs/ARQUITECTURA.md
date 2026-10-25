@@ -165,13 +165,20 @@ uso de datos de Vertex AI NO está verificada en este repositorio: pendiente de
 verificar con la documentación oficial.
 
 **Compuerta `monto_sin_respaldo`** (salida, enumerada: activa en `segurolotengo`, no en
-`comercio-agendamiento`). Si la respuesta cita un monto en guaraníes (con `Gs`, `Gs.`, `₲` o
-«guaraníes») que no figura como número completo en los fragmentos inyectados en ese turno, la
-respuesta se reemplaza por `fueraDeAlcance` + derivación. La comparación es por token numérico
-completo y canónico («50.000» no queda respaldado por «150.000»; «50 millones» equivale a
-50.000.000). No cubre: aritmética, montos sin moneda («50 mil», «medio millón»), la mezcla de
-columnas entre planes («VIVE cuesta Gs. 575.000» siendo de VIVE+), un manual desactualizado
-respecto de producción ni los resultados de herramientas, que no cuentan como respaldo.
+`comercio-agendamiento`). Si la respuesta cita un monto que no figura como número completo en
+los fragmentos inyectados en ese turno, se reemplaza por `fueraDeAlcance` + derivación. Es
+monto todo número con marcador de moneda (`Gs`, `G`, `PYG`, `G$`, `₲`, «guaraníes», antes o
+después, con `.`, `:`, `-` o `(` opcionales) y todo número con miles de puntos aunque no lleve
+marcador (falla cerrado; una cédula escrita con puntos cuenta, la bloquea la entrada). Un
+número ilegible junto a un marcador («Gs. 1.5 millones», «Gs. 390.00») se reemplaza. La
+comparación es por token completo y canónico («50.000» no queda respaldado por «150.000»;
+«50 millones» equivale a 50.000.000; «,00» se descarta) y del respaldo solo cuentan los números
+con moneda o de 4 o más dígitos. Antes se quitan los caracteres de formato y se llevan a ASCII
+los dígitos de otros alfabetos. No cubre: aritmética, «390 mil» o «trescientos noventa mil» sin
+moneda, «390.000 pesos», homóglifos cirílicos («Gѕ»), números partidos entre dos mensajes, la
+mezcla de columnas entre planes («VIVE cuesta Gs. 575.000» siendo de VIVE+), un manual
+desactualizado respecto de producción ni los resultados de herramientas, que no cuentan como
+respaldo. Con `exigirRespaldo` y sin fragmentos, `sin_respaldo` actúa antes que esta compuerta.
 
 ## 7. Aplicación a segurolotengo-demo
 
