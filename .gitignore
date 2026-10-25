@@ -28,3 +28,6 @@ secrets.tfvars
 # Permisos locales de Claude Code: personales de cada equipo, nunca compartidos
 # (este repositorio es público).
 .claude/settings.local.json
+
+# Salida recomendada de scripts/ejecutar-bateria.mts: trae texto de respuestas del asistente.
+resultados-bateria/
