@@ -164,6 +164,15 @@ Consecuencia: lo que pasa llega al proveedor del modelo. La política de retenci
 uso de datos de Vertex AI NO está verificada en este repositorio: pendiente de
 verificar con la documentación oficial.
 
+**Compuerta `monto_sin_respaldo`** (salida, enumerada: activa en `segurolotengo`, no en
+`comercio-agendamiento`). Si la respuesta cita un monto en guaraníes (con `Gs`, `Gs.`, `₲` o
+«guaraníes») que no figura como número completo en los fragmentos inyectados en ese turno, la
+respuesta se reemplaza por `fueraDeAlcance` + derivación. La comparación es por token numérico
+completo y canónico («50.000» no queda respaldado por «150.000»; «50 millones» equivale a
+50.000.000). No cubre: aritmética, montos sin moneda («50 mil», «medio millón»), la mezcla de
+columnas entre planes («VIVE cuesta Gs. 575.000» siendo de VIVE+), un manual desactualizado
+respecto de producción ni los resultados de herramientas, que no cuentan como respaldo.
+
 ## 7. Aplicación a segurolotengo-demo
 
 El demo (Next.js 15 en AWS Amplify) **no embebe** el núcleo: consume el servicio por

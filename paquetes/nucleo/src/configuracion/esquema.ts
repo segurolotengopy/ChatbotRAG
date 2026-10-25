@@ -59,6 +59,8 @@ export const COMPUERTAS_SALIDA = [
   'promete_traspaso',
   /** dato_tarjeta_codigo corre siempre (salida.ts). */
   'dato_tarjeta_codigo',
+  /** monto_sin_respaldo exige que cada monto en Gs. de la respuesta figure en el respaldo del turno (salida.ts); enumerada, no corre sola. */
+  'monto_sin_respaldo',
 ] as const;
 
 export const esquemaVoz = z

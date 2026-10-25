@@ -12,10 +12,17 @@
  */
 import type { CompuertaSalida, ConfiguracionEfectiva } from '../configuracion/esquema.js';
 import { redactarDatosDePago } from './redaccion-salida.js';
+import { extraerMontos, MONTO_INVALIDO, numerosDelRespaldo } from './montos.js';
 import { normalizar } from './vocabulario.js';
 
 export interface ContextoSalida {
   config: ConfiguracionEfectiva;
+  /**
+   * Textos de los fragmentos inyectados en el prompt de ese turno (página primero, luego el
+   * top-K). Ausente = vacío: `monto_sin_respaldo` falla hacia el reemplazo. Los resultados de
+   * herramientas NO cuentan como respaldo.
+   */
+  respaldo?: readonly string[];
 }
 
 export interface ResultadoCompuerta {
@@ -64,6 +71,24 @@ const decisionElegibilidad: FuncionCompuerta = (texto, ctx) => {
   return {
     texto: `${ctx.config.mensajes.fueraDeAlcance} ${ctx.config.mensajes.derivacion}`.trim(),
     aviso: 'decision_elegibilidad',
+    reemplazo: true,
+  };
+};
+
+/**
+ * Monto en guaraníes que no figura como número completo en el respaldo del turno: se
+ * reemplaza la respuesta. Enumerada: solo corre si está en `compuertasSalida`. Qué NO
+ * garantiza: aritmética, montos sin moneda, mezcla de columnas entre planes ni un manual
+ * desactualizado; ver `montos.ts` y docs/ARQUITECTURA.md.
+ */
+const montoSinRespaldo: FuncionCompuerta = (texto, ctx) => {
+  const montos = extraerMontos(texto);
+  if (montos.length === 0) return sinCambio(texto);
+  const respaldo = numerosDelRespaldo(ctx.respaldo ?? []);
+  if (!montos.some((m) => m === MONTO_INVALIDO || !respaldo.has(m))) return sinCambio(texto);
+  return {
+    texto: `${ctx.config.mensajes.fueraDeAlcance} ${ctx.config.mensajes.derivacion}`.trim(),
+    aviso: 'monto_sin_respaldo',
     reemplazo: true,
   };
 };
@@ -165,6 +190,7 @@ export const COMPUERTAS: Record<CompuertaSalida, FuncionCompuerta> = {
   afirma_cobro_real: afirmaCobroReal,
   promete_traspaso: prometeTraspaso,
   dato_tarjeta_codigo: datoTarjetaCodigo,
+  monto_sin_respaldo: montoSinRespaldo,
 };
 
 /**
@@ -176,6 +202,7 @@ const ORDEN: CompuertaSalida[] = [
   'dato_confidencial',
   'promesa_indemnizacion',
   'decision_elegibilidad',
+  'monto_sin_respaldo',
   'promete_traspaso',
   'niega_ia',
   'afirma_cobro_real',

@@ -305,7 +305,7 @@ export class Agente {
     textoFinal = marcas.texto;
     if (marcas.borradas > 0) avisos.push('marca_no_declarada');
     if (marcas.marcas.includes('DERIVAR') && !derivacion) derivacion = { motivo: 'marca del modelo' };
-    const salida = aplicarCompuertasSalida(textoFinal, { config });
+    const salida = aplicarCompuertasSalida(textoFinal, { config, respaldo: fragmentos.map((f) => f.texto) });
     textoFinal = salida.texto;
     avisos.push(...salida.avisos);
     if (salida.reemplazada && !derivacion) derivacion = { motivo: `compuerta:${salida.avisos[0] ?? 'salida'}` };
