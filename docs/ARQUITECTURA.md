@@ -355,7 +355,7 @@ No garantiza que los datos sean correctos (los fija SLT) ni que el modelo los us
    esquema; temperatura baja desde la configuración). Se valida contra `SalidaOportunidad`, se sanea el
    texto y se aplican detectores deterministas propios (`salida-kuaa.ts`): enlaces, precios y contactos
    (con NFKC, sin invisibles ni homóglifos, formas ofuscadas), afirmaciones de hecho que solo el sistema
-   conoce (pago acreditado o póliza emitida salvo que `estados` lo informe, «quedó agendado», «te transferí»,
+   conoce (pago acreditado o póliza emitida salvo que `estados` lo informe; para la póliza se exige un verbo de hecho —«fue/está/quedó emitida», «se emitió»—, así que una definición como «la póliza es el contrato que emite la aseguradora» pasa, y no se atrapa una paráfrasis sin esos verbos; «quedó agendado», «te transferí»,
    «estás cubierto», «sos elegible», promesas de indemnización) y fugas del prompt. Cualquiera, un JSON
    inválido, un corte por `max_tokens`, `afirma_cobro_real` o un error del proveedor devuelven el mensaje de
    error temporal con botones y propuestas vacíos, nunca el texto crudo.

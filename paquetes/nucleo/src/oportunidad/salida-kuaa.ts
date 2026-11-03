@@ -191,6 +191,31 @@ export function contieneEnlaceOPrecio(texto: string, permitidos?: Permitidos): b
   return patronEnlaceOPrecio(texto, permitidos) !== null;
 }
 
+/**
+ * Verbos de HECHO sobre la póliza: «fue/está/quedó emitida», «ya emitida», «se emitió», «emitida correctamente»,
+ * «ya tenés su póliza emitida». Una definición («la póliza es el contrato emitido por la aseguradora») o una
+ * descripción («la póliza emitida llega por correo») no trae ninguno de esos verbos, y por eso no se bloquea: antes el
+ * patrón «póliza … emitida» las tomaba por afirmaciones y la respuesta correcta a «¿la solicitud es mi póliza?»
+ * terminaba siempre en «problema técnico». La póliza debe aparecer en la misma frase.
+ */
+const HECHO_POLIZA = /\b(?:fue|esta|estan|queda|quedo|quedaron)\s+(?:ya\s+)?(?:emitid[oa]s?|activad[oa]s?|activ[oa]s?)\b|\bya\s+(?:fue\s+)?(?:emitid|activad)[oa]s?\b|\bse\s+(?:emitio|activo)\b|\bpoliza\s+(?:emitid|activad)[oa]s?\s+correctamente\b|\bya\s+(?:tenes|tienes|tiene)\s+(?:tu|su|la)\s+poliza\s+(?:emitid|activad)[oa]\b/g;
+const NEGACION_O_FUTURO = /\b(?:no|ni|nunca|todavia|aun|sera|seran|cuando|una\s+vez|despues)\b/;
+
+/**
+ * Verdadero si alguna frase menciona la póliza y le atribuye un verbo de hecho sin negación ni futuro en las 40
+ * letras previas al verbo («todavía no fue emitida», «será emitida cuando…» se ignoran, como en #76). Qué NO
+ * garantiza: una paráfrasis de afirmación que no use esos verbos («tu póliza ya la tenés lista») pasa.
+ */
+function afirmaPolizaEmitida(t: string): boolean {
+  for (const frase of t.split(/[.!?]+/)) {
+    if (!/\bpoliza\b/.test(frase)) continue;
+    for (const m of frase.matchAll(HECHO_POLIZA)) {
+      if (!NEGACION_O_FUTURO.test(frase.slice(Math.max(0, m.index - 40), m.index))) return true;
+    }
+  }
+  return false;
+}
+
 export type MotivoHecho = 'pago' | 'poliza' | 'agenda_o_traspaso' | 'cobertura' | 'indemnizacion';
 
 /**
@@ -206,9 +231,7 @@ export function afirmaHechoNoRespaldado(texto: string, estados: EstadosOperativo
     if (/\b(?:cobramos|acreditamos|recibimos\s+(?:tu|su)\s+pago)\b/.test(t)) return 'pago';
   }
   if (estados.poliza !== 'emitida') {
-    // «La póliza todavía no fue emitida» o «será emitida» no afirman un hecho: se ignoran los tramos con negación o futuro.
-    const m = /\bpoliza\b([^.!?]{0,40})\b(?:emitid[oa]|activad[oa])\b/.exec(t);
-    if (m && !/\b(?:no|ni|nunca|todavia|aun|sera|seran|cuando|una\s+vez|despues)\b/.test(m[1] ?? '')) return 'poliza';
+    if (afirmaPolizaEmitida(t)) return 'poliza';
     if (/\b(?:emitimos|activamos)\b/.test(t)) return 'poliza';
   }
   if (/\bqued(?:o|aron)\s+(?:ya\s+)?(?:agendad|programad|activad)/.test(t)) return 'agenda_o_traspaso';

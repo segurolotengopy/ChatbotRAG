@@ -411,6 +411,23 @@ describe('respaldos de la corrida de SLT del 3-nov', () => {
   it.each(['La póliza todavía no fue emitida.', 'Tu póliza será emitida cuando se acredite el pago.', 'La póliza no está emitida hasta el pago.'])('«%s» no cuenta como afirmar una póliza emitida', (t) => {
     expect(afirmaHechoNoRespaldado(t, ESTADOS_OPERATIVOS_DESCONOCIDOS)).toBeNull();
   });
+  it.each([
+    'Son documentos distintos: la solicitud es el trámite que usted inicia y la póliza es el contrato que emite la aseguradora.',
+    'No, la solicitud todavía no es la póliza. La póliza se emite una vez aprobada la solicitud y acreditado el pago.',
+    'La solicitud es el pedido; la póliza emitida es el documento final.',
+    'La póliza es el contrato emitido por la aseguradora.',
+    'La póliza es el documento que se emite después del pago.',
+    'La solicitud no es la póliza: la póliza emitida llega por correo cuando se acredita el pago.',
+  ])('definiciones y descripciones no se bloquean: «%s»', (t) => {
+    expect(afirmaHechoNoRespaldado(t, ESTADOS_OPERATIVOS_DESCONOCIDOS)).toBeNull();
+  });
+  it.each(['Tu póliza fue emitida.', 'Ya está emitida tu póliza.', 'Tu póliza quedó activada.', 'Se emitió tu póliza.', 'Ya emitimos tu póliza.', 'Tu póliza emitida correctamente.', 'Ya tenés tu póliza emitida.', 'Su póliza ya está activa.'])('«%s» afirma un hecho y se bloquea', (t) => {
+    expect(afirmaHechoNoRespaldado(t, ESTADOS_OPERATIVOS_DESCONOCIDOS)).toBe('poliza');
+  });
+  it('con la póliza emitida según el estado, nada de esto se bloquea', () => {
+    const e = { ...ESTADOS_OPERATIVOS_DESCONOCIDOS, poliza: 'emitida' as const };
+    for (const t of ['Tu póliza fue emitida.', 'Ya está emitida tu póliza.', 'Se emitió tu póliza.', 'Ya emitimos tu póliza.']) expect(afirmaHechoNoRespaldado(t, e)).toBeNull();
+  });
   it.each(['Tu póliza fue emitida correctamente.', 'La póliza ya está activada.'])('«%s» sigue bloqueándose sin estado emitido', (t) => {
     expect(afirmaHechoNoRespaldado(t, ESTADOS_OPERATIVOS_DESCONOCIDOS)).toBe('poliza');
   });
