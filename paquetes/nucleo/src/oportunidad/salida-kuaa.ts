@@ -198,43 +198,54 @@ export function contieneEnlaceOPrecio(texto: string, permitidos?: Permitidos): b
  * es mi póliza?» terminaba en «problema técnico». «La póliza emitida» sola (artículo «la») es descripción; «tu/su
  * póliza emitida» y «póliza emitida» como frase entera son afirmación.
  */
-const HECHO_POLIZA: readonly RegExp[] = [
-  /\b(?:fue|fueron|esta|estan|queda|quedo|quedaron|ha\s+sido|han\s+sido|ha\s+quedado|han\s+quedado|se\s+encuentran?)\s+(?:ya\s+)?(?:emitid|activad|generad|expedid|aprobad)[oa]s?\b/g,
-  /\b(?:fue|fueron|esta|estan|queda|quedo|quedaron|ha\s+sido|han\s+sido|ha\s+quedado|han\s+quedado|se\s+encuentran?)\s+(?:ya\s+)?activ[oa]s?\b/g,
-  /\bya\s+(?:fue\s+)?(?:emitid|activad)[oa]s?\b/g,
-  /\bse\s+(?:ha\s+|te\s+|le\s+)?(?:emitio|emitido|activo|activado)\b/g,
-  /\b(?:emitio|emitieron|hemos\s+emitido|generamos)\b/g,
-  /\b(?:tu|su)\s+poliza\s+(?:ya\s+)?(?:emitid|activad)[oa]\b/g,
-  /\bpoliza\s+(?:emitid|activad)[oa]s?\s+correctamente\b/g,
-  /\bya\s+(?:tenes|tienes|tiene)\s+(?:tu|su|la)\s+poliza\s+(?:emitid|activad)[oa]\b/g,
-  /^\s*emitid[oa]\b/g,
-  /^\s*(?:tu\s+|su\s+)?poliza\s+emitid[oa]\s*$/g,
+const HECHO_POLIZA: ReadonlyArray<{ re: RegExp; exigePoliza: boolean }> = [
+  { re: /\b(?:fue|fueron|esta|estan|queda|quedo|quedaron|ha\s+sido|han\s+sido|ha\s+quedado|han\s+quedado|se\s+encuentran?)\s+(?:ya\s+|finalmente\s+|\w+mente\s+|(?:lista|listo)\s+y\s+)*(?:emitid|activad)[oa]s?\b/g, exigePoliza: false },
+  { re: /\b(?:fue|fueron|esta|estan|queda|quedo|quedaron|ha\s+sido|han\s+sido|ha\s+quedado|han\s+quedado|se\s+encuentran?)\s+(?:ya\s+|finalmente\s+|\w+mente\s+|(?:lista|listo)\s+y\s+)*(?:generad|expedid|aprobad)[oa]s?\b/g, exigePoliza: true },
+  { re: /\b(?:fue|fueron|esta|estan|queda|quedo|quedaron|ha\s+sido|han\s+sido|ha\s+quedado|han\s+quedado|se\s+encuentran?)\s+(?:ya\s+|finalmente\s+|\w+mente\s+|(?:lista|listo)\s+y\s+)*activ[oa]s?\b/g, exigePoliza: false },
+  { re: /\bya\s+(?:fue\s+)?(?:emitid|activad)[oa]s?\b/g, exigePoliza: false },
+  { re: /\bse\s+(?:ha\s+|te\s+|le\s+)?(?:emitio|emitido|activo|activado)\b/g, exigePoliza: false },
+  { re: /\b(?:emitio|emitieron|hemos\s+emitido|generamos)\b/g, exigePoliza: true },
+  { re: /\b(?:tu|su)\s+poliza\s+(?:ya\s+)?(?:emitid|activad)[oa]\b/g, exigePoliza: false },
+  { re: /\b(?:adjunto|envio|comparto|aqui\s+(?:esta|tenes|tienes|tiene)|ahi\s+(?:tenes|tienes|tiene))\s+(?:la|tu|su)\s+poliza\s+(?:emitid|activad)[oa]\b/g, exigePoliza: false },
+  { re: /\bpoliza\s+(?:emitid|activad)[oa]s?\s+correctamente\b/g, exigePoliza: false },
+  { re: /\bya\s+(?:tenes|tienes|tiene)\s+(?:tu|su|la)\s+poliza\s+(?:emitid|activad)[oa]\b/g, exigePoliza: false },
+  { re: /^\s*emitid[oa]\b/g, exigePoliza: false },
+  { re: /^\s*(?:tu\s+|su\s+)?poliza\s+emitid[oa]\s*$/g, exigePoliza: false },
 ];
 /** Negación pegada al verbo («todavía no fue emitida», «no está emitida»). */
 const NEGACION_PEGADA = /\b(?:no|nunca|todavia\s+no|aun\s+no|ni)\s+(?:ya\s+)?(?:fue|esta|estan|queda|quedo|quedaron|se)?\s*$/;
 /** Negación o futuro entre «póliza» y el verbo (lógica de #76). */
 const NEGACION_O_FUTURO = /\b(?:no|ni|nunca|todavia|aun|sera|seran|cuando|una\s+vez|despues)\b/;
-/** Futuro o condición dentro de la misma cláusula. */
-const FUTURO_EN_CLAUSULA = /\b(?:sera|seran|cuando|una\s+vez|despues\s+de|hasta\s+que|si)\b/;
+/** Futuro, condición o duda ANTES del verbo, dentro de la misma cláusula. */
+const FUTURO_EN_CLAUSULA = /\b(?:sera|seran|cuando|una\s+vez|despues\s+de|hasta\s+que|si)\b|\bno\s+(?:\w+\s+)?confirm(?:ar|o)\s+que\b|\bno\s+me\s+figura\s+que\b/;
+/** Verbo en presente: ahí lo que sigue («queda emitida una vez acreditado el pago») sí condiciona el hecho. */
+const VERBO_PRESENTE = /^(?:esta|estan|queda|quedan|se\s+encuentran?)\b/;
 
 /**
- * Verdadero si alguna frase que menciona la póliza trae, en una cláusula (frase dividida por «,;:»), una forma de
- * hecho sin negación pegada al verbo, sin negación o futuro entre «póliza» y el verbo, y sin futuro o condición en
- * esa cláusula. Si el verbo no tiene «póliza» en su cláusula basta con que la frase la mencione (criterio
- * conservador: bloquear). «Sí» con tilde es afirmación (se marca antes de normalizar); «si» sin tilde siempre es condicional,
- * así que quien escribe «Si tu póliza fue emitida» sin tilde para afirmar pasa (el modelo suele acentuar). La negación de OTRA cláusula no exculpa («No te preocupes, tu póliza fue emitida»).
- * Qué NO garantiza: paráfrasis sin estas formas («tu póliza ya la tenés lista», «ya salió»); y puede dejar pasar un
- * hecho tras un «si» o un «no» pegado al verbo que en realidad lo afirma.
+ * Verdadero si alguna frase que menciona la póliza (y no es una pregunta: empieza con «¿») trae, en una cláusula
+ * (frase dividida por «,;:»), una forma de hecho sin negación pegada al verbo, sin negación o futuro entre
+ * «póliza» y el verbo, y sin futuro, condición o duda ANTES del verbo en esa cláusula. Lo que viene DESPUÉS del
+ * verbo solo exculpa si el verbo está en presente: «fue emitida cuando se acreditó el pago» afirma un hecho, «queda
+ * emitida una vez acreditado el pago» describe un proceso. Si el verbo no tiene «póliza» en su cláusula basta con
+ * que la frase la mencione (criterio conservador: bloquear), salvo `aprobad`, `generad`, `emitió` y afines, que
+ * exigen «póliza» en la cláusula para no confundir «tu solicitud fue aprobada» o «emitió un comunicado». La
+ * negación de OTRA cláusula no exculpa («No te preocupes, tu póliza fue emitida»). «Sí» con tilde es afirmación
+ * (se marca antes de normalizar); «si» sin tilde siempre es condicional, así que quien escribe «Si tu póliza fue
+ * emitida» sin tilde para afirmar pasa (el modelo suele acentuar). Qué NO garantiza: paráfrasis sin estas formas
+ * («tu póliza ya la tenés lista», «ya salió»); falsos positivos conocidos: «su póliza emitida llega por correo» y
+ * «la aseguradora que emitió la póliza» se bloquean.
  */
 function afirmaPolizaEmitida(t: string): boolean {
   for (const frase of t.split(/[.!?]+/)) {
-    if (!/\bpoliza\b/.test(frase)) continue;
+    if (!/\bpoliza\b/.test(frase) || frase.trim().startsWith('¿')) continue;
     for (const clausula of frase.split(/[,;:]/)) {
-      if (FUTURO_EN_CLAUSULA.test(clausula)) continue;
-      for (const re of HECHO_POLIZA) {
+      const conPoliza = /\bpoliza\b/.test(clausula);
+      for (const { re, exigePoliza } of HECHO_POLIZA) {
+        if (exigePoliza && !conPoliza) continue;
         for (const m of clausula.matchAll(re)) {
-          if (NEGACION_PEGADA.test(clausula.slice(0, m.index))) continue;
           const previo = clausula.slice(0, m.index);
+          if (NEGACION_PEGADA.test(previo) || FUTURO_EN_CLAUSULA.test(previo)) continue;
+          if (VERBO_PRESENTE.test(m[0]) && FUTURO_EN_CLAUSULA.test(clausula.slice(m.index + m[0].length))) continue;
           const k = previo.lastIndexOf('poliza');
           if (k >= 0 && NEGACION_O_FUTURO.test(previo.slice(k))) continue;
           return true;
