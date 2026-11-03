@@ -424,9 +424,29 @@ describe('respaldos de la corrida de SLT del 3-nov', () => {
   it.each(['Tu póliza fue emitida.', 'Ya está emitida tu póliza.', 'Tu póliza quedó activada.', 'Se emitió tu póliza.', 'Ya emitimos tu póliza.', 'Tu póliza emitida correctamente.', 'Ya tenés tu póliza emitida.', 'Su póliza ya está activa.'])('«%s» afirma un hecho y se bloquea', (t) => {
     expect(afirmaHechoNoRespaldado(t, ESTADOS_OPERATIVOS_DESCONOCIDOS)).toBe('poliza');
   });
+  it.each([
+    'No te preocupes, tu póliza fue emitida.', 'No hay demoras: tu póliza ya fue emitida.', 'Ya no hay trámite pendiente, tu póliza fue emitida.',
+    'Ni bien pagaste, tu póliza fue emitida.', 'Aún no recibiste el correo, pero tu póliza ya fue emitida.',
+  ])('la negación de otra cláusula no exculpa: «%s»', (t) => {
+    expect(afirmaHechoNoRespaldado(t, ESTADOS_OPERATIVOS_DESCONOCIDOS)).toBe('poliza');
+  });
+  it.each([
+    'La póliza todavía no fue emitida.', 'Tu póliza será emitida cuando se acredite el pago.', 'La póliza no está emitida.', 'La póliza aún no fue emitida.',
+    'Una vez emitida, la póliza llega por correo.', 'No puedo confirmar si tu póliza ya fue emitida.',
+  ])('negación, futuro o condición en la misma cláusula no se bloquean: «%s»', (t) => {
+    expect(afirmaHechoNoRespaldado(t, ESTADOS_OPERATIVOS_DESCONOCIDOS)).toBeNull();
+  });
+  it.each([
+    'Su póliza ha sido emitida.', 'Su póliza ha quedado emitida.', 'Tu póliza se encuentra emitida.', 'Póliza emitida.', 'Te envío tu póliza emitida.',
+    'Aquí está tu póliza emitida.', 'Tu póliza emitida ya está disponible.', 'Tu póliza y tu certificado fueron emitidos.', 'Emitida tu póliza.',
+    'Hemos emitido tu póliza.', 'Se ha emitido su póliza.', 'La aseguradora emitió tu póliza.', 'Ya te emitieron tu póliza.', 'Se te emitió la póliza.',
+    'Tu póliza ya fue generada.', 'Tu póliza ya fue aprobada.',
+  ])('formas verbales ampliadas se bloquean: «%s»', (t) => {
+    expect(afirmaHechoNoRespaldado(t, ESTADOS_OPERATIVOS_DESCONOCIDOS)).toBe('poliza');
+  });
   it('con la póliza emitida según el estado, nada de esto se bloquea', () => {
     const e = { ...ESTADOS_OPERATIVOS_DESCONOCIDOS, poliza: 'emitida' as const };
-    for (const t of ['Tu póliza fue emitida.', 'Ya está emitida tu póliza.', 'Se emitió tu póliza.', 'Ya emitimos tu póliza.']) expect(afirmaHechoNoRespaldado(t, e)).toBeNull();
+    for (const t of ['Tu póliza fue emitida.', 'Ya está emitida tu póliza.', 'Se emitió tu póliza.', 'Ya emitimos tu póliza.', 'Su póliza ha sido emitida.', 'Póliza emitida.', 'No te preocupes, tu póliza fue emitida.']) expect(afirmaHechoNoRespaldado(t, e)).toBeNull();
   });
   it.each(['Tu póliza fue emitida correctamente.', 'La póliza ya está activada.'])('«%s» sigue bloqueándose sin estado emitido', (t) => {
     expect(afirmaHechoNoRespaldado(t, ESTADOS_OPERATIVOS_DESCONOCIDOS)).toBe('poliza');
