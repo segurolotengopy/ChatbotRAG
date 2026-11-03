@@ -444,6 +444,12 @@ describe('respaldos de la corrida de SLT del 3-nov', () => {
   ])('formas verbales ampliadas se bloquean: «%s»', (t) => {
     expect(afirmaHechoNoRespaldado(t, ESTADOS_OPERATIVOS_DESCONOCIDOS)).toBe('poliza');
   });
+  it.each(['Sí tu póliza fue emitida.', 'Sí, tu póliza ya fue emitida.', 'Sí. Tu póliza fue emitida.', 'Sí, ya está emitida tu póliza.'])('«Sí» afirmativo no es condicional: «%s» se bloquea', (t) => {
+    expect(afirmaHechoNoRespaldado(t, ESTADOS_OPERATIVOS_DESCONOCIDOS)).toBe('poliza');
+  });
+  it.each(['Avísame si tu póliza ya fue emitida.', 'No sé si tu póliza fue emitida.', 'Si tu póliza fue emitida, te llega un correo.'])('«si» condicional no se bloquea: «%s»', (t) => {
+    expect(afirmaHechoNoRespaldado(t, ESTADOS_OPERATIVOS_DESCONOCIDOS)).toBeNull();
+  });
   it('con la póliza emitida según el estado, nada de esto se bloquea', () => {
     const e = { ...ESTADOS_OPERATIVOS_DESCONOCIDOS, poliza: 'emitida' as const };
     for (const t of ['Tu póliza fue emitida.', 'Ya está emitida tu póliza.', 'Se emitió tu póliza.', 'Ya emitimos tu póliza.', 'Su póliza ha sido emitida.', 'Póliza emitida.', 'No te preocupes, tu póliza fue emitida.']) expect(afirmaHechoNoRespaldado(t, e)).toBeNull();

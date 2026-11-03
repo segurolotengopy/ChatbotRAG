@@ -221,7 +221,8 @@ const FUTURO_EN_CLAUSULA = /\b(?:sera|seran|cuando|una\s+vez|despues\s+de|hasta\
  * Verdadero si alguna frase que menciona la póliza trae, en una cláusula (frase dividida por «,;:»), una forma de
  * hecho sin negación pegada al verbo, sin negación o futuro entre «póliza» y el verbo, y sin futuro o condición en
  * esa cláusula. Si el verbo no tiene «póliza» en su cláusula basta con que la frase la mencione (criterio
- * conservador: bloquear). La negación de OTRA cláusula no exculpa («No te preocupes, tu póliza fue emitida»).
+ * conservador: bloquear). «Sí» con tilde es afirmación (se marca antes de normalizar); «si» sin tilde siempre es condicional,
+ * así que quien escribe «Si tu póliza fue emitida» sin tilde para afirmar pasa (el modelo suele acentuar). La negación de OTRA cláusula no exculpa («No te preocupes, tu póliza fue emitida»).
  * Qué NO garantiza: paráfrasis sin estas formas («tu póliza ya la tenés lista», «ya salió»); y puede dejar pasar un
  * hecho tras un «si» o un «no» pegado al verbo que en realidad lo afirma.
  */
@@ -259,7 +260,9 @@ export function afirmaHechoNoRespaldado(texto: string, estados: EstadosOperativo
     if (/\b(?:cobramos|acreditamos|recibimos\s+(?:tu|su)\s+pago)\b/.test(t)) return 'pago';
   }
   if (estados.poliza !== 'emitida') {
-    if (afirmaPolizaEmitida(t)) return 'poliza';
+    // «Sí» afirmativo (con tilde) se marca antes de quitar las tildes, para que no se confunda con el condicional «si».
+    const conSiAfirmativo = paraDetectar(texto.normalize('NFKC').replace(/(?<![\p{L}\d])sí(?![\p{L}\d])/giu, 'afirmativo'));
+    if (afirmaPolizaEmitida(conSiAfirmativo)) return 'poliza';
     if (/\b(?:emitimos|activamos)\b/.test(t)) return 'poliza';
   }
   if (/\bqued(?:o|aron)\s+(?:ya\s+)?(?:agendad|programad|activad)/.test(t)) return 'agenda_o_traspaso';
