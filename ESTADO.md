@@ -2,6 +2,29 @@
 
 Se actualiza al final de cada sesión. **Nunca contiene secretos.** Lo más reciente arriba.
 
+## 2026-11-18 · Relevo de la sesión principal (punto de retorno)
+
+**Estado verificado el 18-nov con `gh`, `git` y `gcloud`:** `main` en `e506a28` (PR #106). Staging en `chatbotrag-00076-6f9`, etiqueta `commit-sha` `e506a28`. Fusionados en este tramo: #95, #100, #101, #103, #106. Cerrados por decisión: #96 y #102 (reemplazado por #103).
+
+**Qué se hizo (sin repetir lo ya fusionado):**
+- Kuaa: verificador de afirmaciones contra la base (#100), enrutador H4d apagado por defecto (#101) y D10, emergencia sobre compuerta de entrada (#103).
+- Bucket del banco creado y vacío: `gs://rag-generico-kuaa-banco` (us-central1, sin acceso público, versionado); lectura solo para `chatbotrag-runtime`. Nada activado.
+- Sonda: la gracia del chequeo «sonda-15min» pasó de 30 min a 8 h en Healthchecks y en el script (#106). El disparador sigue mal (el cron de GitHub corre cada 4 a 7 h).
+- Propuesta de respuestas fijas y derivaciones para Rodrigo, escrita y **no enviada**: `~/CLAUDE_DESCARGAS/ChatbotRAG_propuesta-respuestas-fijas-kuaa-para-Rodrigo_2026-11-16.md`.
+- Plan del spin-off de Kuaa a GCP de Interseguros (bloque B7d): `~/CLAUDE_DESCARGAS/ChatbotRAG_plan-spinoff-kuaa-interseguros_2026-11-16.md`; código en el PR #105.
+
+**Qué sigue / qué espera a Andres (cada uno con botón):**
+1. Enviar la propuesta a Rodrigo. `aprobado_por` debe ser una persona.
+2. Fusionar #105 (spin-off) tras CI; su sesión aún tiene decisiones abiertas (acuerdo escrito de titularidad).
+3. Subir el banco aprobado al bucket y fijar `CHATBOTRAG_BUCKET_BANCO`, `CHATBOTRAG_BANCOS` y `CHATBOTRAG_ENRUTADOR`; cada paso con su botón.
+4. Sonda: arreglar el disparador. Cloud Scheduler está sin habilitar en `rag-generico`; hace falta un token fino de GitHub que crea Andres.
+5. Hallazgo 3 del informe de Rodrigo (CPC) espera a Andres; casos 7 y 8 esperan textos de Rodrigo; caso 82 (deducible en renta, C03 pendiente) no está cubierto.
+6. Alerta de presupuesto de USD 5 (permiso de facturación), limpieza del Artifact Registry, retirar `RELEVO_CLIENTES`, semáforos por cliente (2026-12-05).
+
+**No verificado:** si el mensaje de respuesta a Principal SLT sobre B7d se entregó (quedó en cola); la batería de 105 casos; el estado de las ramas locales del spin-off más allá de lo que informó su sesión.
+
+**Trampa propia:** abrir los PR con `GH_CONFIG_DIR=$HOME/.config/gh-pro` (cuenta `segurolotengopy`). El #106 se abrió con la cuenta por omisión y por eso no se pudo encender auto-fix.
+
 ## 2026-10-23 · Relevo de la sesión principal: pendientes que faltaban
 
 La sesión nueva retomó el proyecto el 23-oct. Esta sección completa lo que `#40` (punto de retorno del 19-oct) no recogía e incluye las «Trampas operativas» escritas el 22-oct. Esas trampas se redactaron cuando `#41` y `#40` esperaban fusión; `#41` se fusionó después (ver el estado verificado).
