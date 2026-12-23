@@ -54,8 +54,8 @@ overrides:
   brace-expansion@5: 5.0.12
   # GHSA-hrr3-gc8f-f4qj y GHSA-jvvf-x445-j334: normalización inconsistente del
   # host con octetos porcentuales, y validación de URI.
-  fast-uri@3: 3.1.8
-  fast-uri@4: 4.1.5
+  fast-uri@3: 3.1.9
+  fast-uri@4: 4.2.3
   # GHSA-h3mg-xc3c-68pw y GHSA-j6r3-76f7-8jcv: diagnóstico de parseo sin límite
   # de longitud, y comparación de familias distintas en isInSubnet().
   # GHSA-rxp7-6hxx-x8q5 (CVE-2026-111997, MEDIUM): corregido en 10.7.4 (publicada
@@ -74,4 +74,26 @@ overrides:
   # arrastra vitest por @vitest/mocker: es una dependencia de desarrollo y el
   # servidor de desarrollo de vite no se usa, pero Trivy bloquea el pipeline
   # (bloquear_en: CRITICAL,HIGH) y 7.3.7 pasa la cuarentena (publicada el 2026-10-06).
-  vite@7: 7.3.7
+  # 2026-12-23: sube a 7.3.8 (publicada el 2026-11-09) por CVE-2026-140097 (CRITICAL,
+  # ejecución remota por el módulo virtual `__vite-browser-external`, corregido en 7.3.8).
+  vite@7: 7.3.8
+  # 2026-12-23. GHSA-37g9-w4hg-h9qr (HIGH): agotamiento de memoria por respuestas
+  # «pong» automáticas sin límite en ws < 8.23.0. Camino de PRODUCCIÓN:
+  # proveedor-vertex > @google/genai > ws (la última @google/genai pide ^8.21.0, así
+  # que no hay versión del padre que lo cierre). Era el único HIGH y hacía fallar
+  # `pnpm audit --prod --audit-level high` en main y en todos los PR. Se fija 8.23.0
+  # (publicada el 2026-11-12) y no la 8.23.4 (2026-12-18), que aún no pasa la cuarentena.
+  ws@8: 8.23.0
+  # Moderadas y bajas del mismo informe, todas de rango parche dentro de su mayor y
+  # con cuarentena cumplida: fast-uri 3.1.9 / 4.2.3 (GHSA-w74x-v6f9-j3xg y
+  # GHSA-wjr9-j795-jxcr, más dos bajas; arriba), fast-xml-parser 5.12.1
+  # (GHSA-7cfw-w2rf-f3jc y GHSA-474x-hrwr-fgx4, por @google-cloud/storage) y semver
+  # 7.8.6 (GHSA-rfgr-cjwv-66j6, ReDoS, por fastify).
+  fast-xml-parser@5: 5.12.1
+  semver@7: 7.8.6
+  # 2026-12-23. CVE-2026-137197, CVE-2026-137198 (HIGH) y CVE-2026-137199 (CRITICAL):
+  # inyección de comandos y de argumentos en Windows al lanzar archivos por lotes
+  # (cross-spawn < 7.1.1). Es una herramienta de desarrollo (la trae el andamiaje de
+  # eslint/vitest) y el servicio corre en Linux, pero Trivy y osv-scanner bloquean el
+  # pipeline (bloquear_en: CRITICAL,HIGH). Se fija 7.1.2 (publicada el 2026-11-29).
+  cross-spawn@7: 7.1.2
