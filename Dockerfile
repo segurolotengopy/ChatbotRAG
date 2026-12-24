@@ -54,6 +54,14 @@ WORKDIR /app
 #     cuando Debian publique otra versión y retire esta, la construcción falla
 #     de forma ruidosa y obliga a revisar.
 #
+# (4) 2026-12-23: Trivy marca 11 paquetes del sistema base (util-linux, glibc, PAM,
+#     zstd, zlib, shadow) con HIGH/CRITICAL que ya tienen corrección en
+#     bookworm-security (CVE-2026-53613, -136270, -124851, -150246, -85091 y
+#     CVE-2025-6020); la imagen base fijada por digest aún no la incorpora, y el
+#     digest más nuevo (Dependabot #111) trae una imagen sin corepack y no
+#     construye. Mismo costo que (1): si Debian retira una versión, la
+#     construcción falla de forma ruidosa y obliga a revisar.
+#
 # (2) El `npm` que trae la imagen aporta 10 hallazgos más por sus propias
 #     dependencias (brace-expansion, ip-address, pacote, picomatch, sigstore).
 #     Esta etapa no lo usa: el árbol de ejecución lo produce `pnpm deploy` y el
@@ -61,7 +69,12 @@ WORKDIR /app
 #     menos superficie y una imagen más chica. Corepack vive aparte y solo se
 #     usa en las etapas de construcción, que conservan su npm.
 RUN apt-get update \
- && apt-get install --no-install-recommends -y perl-base=5.36.0-7+deb12u4 apt=2.6.2 libapt-pkg6.0=2.6.2 \
+ && apt-get install --no-install-recommends -y perl-base=5.36.0-7+deb12u4 \
+    apt=2.6.2 libapt-pkg6.0=2.6.2 \
+    bsdutils=1:2.38.1-5+deb12u4 libmount1=2.38.1-5+deb12u4 libsmartcols1=2.38.1-5+deb12u4 mount=2.38.1-5+deb12u4 util-linux=2.38.1-5+deb12u4 \
+    libc6=2.36-9+deb12u15 libc-bin=2.36-9+deb12u15 \
+    libpam0g=1.5.2-6+deb12u3 libpam-modules=1.5.2-6+deb12u3 libpam-modules-bin=1.5.2-6+deb12u3 libpam-runtime=1.5.2-6+deb12u3 \
+    libzstd1=1.5.4+dfsg2-5+deb12u1 login=1:4.13.1+dfsg1-0+deb12u1 passwd=1:4.13.1+dfsg1-0+deb12u1 zlib1g=1:1.2.13.dfsg-1+deb12u1 \
  && rm -rf /var/lib/apt/lists/* \
  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
