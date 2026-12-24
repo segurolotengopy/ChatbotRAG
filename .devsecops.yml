@@ -70,8 +70,9 @@ seguridad:
         propia rama. Quitar los inputs obligaria a editar el workflow en cada
         release o despliegue manual.
       aprobado_por: Andres Alberdi (propietario)
-      creado: "2026-09-07"
-      vence: "2026-12-06"
+      # Renovada el 2026-12-23 por el propietario tras revisar de nuevo la justificacion: sin cambios.
+      creado: "2026-12-23"
+      vence: "2027-03-23"
     - id: undici-types@6.21.0
       herramienta: pnpm
       componente: chatbotrag
@@ -84,5 +85,6 @@ seguridad:
         matteo.collina, mantenedor legitimo de undici; no es una toma de control.
         Se retira al subir @types/node a una version que use undici-types 7.x.
       aprobado_por: Andres Alberdi (propietario)
-      creado: "2026-09-07"
-      vence: "2026-12-06"
+      # Renovada el 2026-12-23 por el propietario tras revisar de nuevo la justificacion: sin cambios.
+      creado: "2026-12-23"
+      vence: "2027-03-23"
