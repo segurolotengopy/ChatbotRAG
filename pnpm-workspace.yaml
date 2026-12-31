@@ -86,6 +86,10 @@ overrides:
   # 2026-12-31: sube a 8.23.4 (publicada el 2026-12-18, ya fuera de cuarentena) por HIGH nuevos (memoria por búferes retenidos,
   # TypeError al leer tramas, descompresión sin abortar y bloqueo del bucle de eventos). Mismo camino de producción.
   ws@8: 8.23.4
+  # 2026-12-31. CVE-2026-162278 (HIGH): agotamiento de memoria al analizar YAML con claves de
+  # secuencia repetidas por alias (js-yaml < 4.3.3). Herramienta de desarrollo (eslint); Trivy la
+  # bloquea (bloquear_en: CRITICAL,HIGH). Se fija 4.3.3 (publicada el 2026-12-06).
+  js-yaml@4: 4.3.3
   # Moderadas y bajas del mismo informe, todas de rango parche dentro de su mayor y
   # con cuarentena cumplida: fast-uri 3.1.9 / 4.2.3 (GHSA-w74x-v6f9-j3xg y
   # GHSA-wjr9-j795-jxcr, más dos bajas; arriba), fast-xml-parser 5.12.1
