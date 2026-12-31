@@ -83,7 +83,9 @@ overrides:
   # que no hay versión del padre que lo cierre). Era el único HIGH y hacía fallar
   # `pnpm audit --prod --audit-level high` en main y en todos los PR. Se fija 8.23.0
   # (publicada el 2026-11-12) y no la 8.23.4 (2026-12-18), que aún no pasa la cuarentena.
-  ws@8: 8.23.0
+  # 2026-12-31: sube a 8.23.4 (publicada el 2026-12-18, ya fuera de cuarentena) por HIGH nuevos (memoria por búferes retenidos,
+  # TypeError al leer tramas, descompresión sin abortar y bloqueo del bucle de eventos). Mismo camino de producción.
+  ws@8: 8.23.4
   # Moderadas y bajas del mismo informe, todas de rango parche dentro de su mayor y
   # con cuarentena cumplida: fast-uri 3.1.9 / 4.2.3 (GHSA-w74x-v6f9-j3xg y
   # GHSA-wjr9-j795-jxcr, más dos bajas; arriba), fast-xml-parser 5.12.1
